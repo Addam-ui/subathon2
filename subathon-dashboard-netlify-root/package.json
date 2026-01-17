@@ -1,0 +1,11 @@
+{
+  "name": "subathon-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"no build\""
+  },
+  "dependencies": {
+    "@netlify/blobs": "^7.0.0"
+  }
+}

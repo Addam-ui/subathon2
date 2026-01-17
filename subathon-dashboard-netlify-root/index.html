@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subathon Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="bg">
+    <div class="bg-glow"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">Subathon Dashboard</div>
+        <div class="brand-sub">Realtime: subs · bity · donate (StreamElements)</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn ghost" id="btnAudio">🔊 Povolit zvuk</button>
+      <button class="btn" id="btnSettings">⚙️ Nastavení</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="grid-top">
+      <div class="panel" id="panelStream">
+        <div class="panel-head">
+          <div class="panel-title">Live stream</div>
+          <div class="badge">LIVE</div>
+        </div>
+        <div class="panel-body embed">
+          <div class="embed-inner" id="streamEmbed"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panelChat">
+        <div class="panel-head">
+          <div class="panel-title">Chat</div>
+          <div class="badge">CHAT</div>
+        </div>
+        <div class="panel-body embed">
+          <div class="embed-inner" id="chatEmbed"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-bottom">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Timer</div>
+          <div class="chip" id="connStatus">● offline</div>
+        </div>
+        <div class="panel-body">
+          <div class="timer">
+            <div class="timer-big" id="timerText">06:00:00</div>
+            <div class="timer-sub">
+              <span id="timerHint">+čas se přičítá automaticky z eventů</span>
+            </div>
+          </div>
+
+          <div class="timer-actions">
+            <button class="btn" id="btnStart">▶ Start</button>
+            <button class="btn ghost" id="btnPause">⏸ Pauza</button>
+            <button class="btn danger" id="btnReset">↻ Reset</button>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini">
+              <div class="mini-k">Přidáno času</div>
+              <div class="mini-v" id="timeAdded">0:00</div>
+            </div>
+            <div class="mini">
+              <div class="mini-k">Eventů</div>
+              <div class="mini-v" id="eventsCount">0</div>
+            </div>
+            <div class="mini">
+              <div class="mini-k">Donate celkem</div>
+              <div class="mini-v" id="donateTotal">0 Kč</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Goals & Rewards</div>
+          <button class="btn tiny ghost" id="btnRewards">📜 celý seznam</button>
+        </div>
+        <div class="panel-body">
+          <div class="goal">
+            <div class="goal-top">
+              <div>
+                <div class="goal-label">Další reward</div>
+                <div class="goal-title" id="nextRewardTitle">—</div>
+              </div>
+              <div class="goal-amount" id="nextRewardAmount">—</div>
+            </div>
+            <div class="progress">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="goal-foot">
+              <div class="muted" id="progressText">0 / 0 Kč</div>
+              <div class="muted" id="percentText">0%</div>
+            </div>
+          </div>
+
+          <div class="slideshow" id="slideshow">
+            <div class="slide" id="slideCard">
+              <div class="slide-badge" id="slideBadge">UPCOMING</div>
+              <div class="slide-title" id="slideTitle">—</div>
+              <div class="slide-amount" id="slideAmount">—</div>
+              <div class="slide-sub" id="slideSub">Slideshow rewardů (automaticky)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Feed</div>
+          <div class="chip" id="lastEvent">—</div>
+        </div>
+        <div class="panel-body">
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <div class="alert-layer" id="alertLayer"></div>
+
+  <!-- Settings modal -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Nastavení">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Nastavení</div>
+          <div class="modal-sub">Nastavení se ukládá lokálně (localStorage). Sdílený režim používá Netlify API, aby všichni viděli stejné hodnoty.</div>
+        </div>
+        <button class="btn ghost" id="btnClose">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="field">
+            <span>Twitch kanál</span>
+            <input id="setChannel" placeholder="fufinkaa" />
+            <small>Pro embed streamu a chatu.</small>
+          </label>
+
+          <label class="field">
+            <span>StreamElements JWT</span>
+            <input id="setJwt" placeholder="paste token" />
+            <small>StreamElements → avatar → vyber kanál → Show secrets → JWT.</small>
+          </label>
+
+          <label class="field toggle">
+            <span>Sdílený režim (backend)</span>
+            <input id="setShared" type="checkbox" />
+          </label>
+
+          <label class="field toggle">
+            <span>HOST mód (odesílá stav)</span>
+            <input id="setHost" type="checkbox" />
+          </label>
+
+          <label class="field">
+            <span>Admin key (jen HOST)</span>
+            <input id="setAdmin" placeholder="tajný klíč" />
+            <small>Musí sedět s env proměnnou ADMIN_KEY na Netlify.</small>
+          </label>
+
+          <label class="field">
+            <span>Startovní čas (HH:MM:SS)</span>
+            <input id="setStart" placeholder="06:00:00" />
+            <small>Timer bude odpočítávat dolů. Eventy přidávají čas.</small>
+          </label>
+
+          <label class="field">
+            <span>1 bit = (sekund)</span>
+            <input id="setBits" type="number" min="0" step="1" />
+            <small>Default je 1s/bit. Uprav si podle chuti.</small>
+          </label>
+
+          <label class="field">
+            <span>100 Kč donate = (minut)</span>
+            <input id="setDonate" type="number" min="0" step="1" />
+            <small>Nastaveno na 15 minut / 100 Kč.</small>
+          </label>
+
+          <label class="field">
+            <span>Theme</span>
+            <select id="setTheme">
+              <option value="purple">Purple (default)</option>
+              <option value="mint">Mint</option>
+              <option value="sunset">Sunset</option>
+              <option value="mono">Mono</option>
+            </select>
+            <small>Jemně mění barvy, glow, border.</small>
+          </label>
+
+          <label class="field toggle">
+            <span>Ukázat stream</span>
+            <input id="setShowStream" type="checkbox" />
+          </label>
+
+          <label class="field toggle">
+            <span>Ukázat chat</span>
+            <input id="setShowChat" type="checkbox" />
+          </label>
+
+          <label class="field toggle">
+            <span>Zvuk alertů</span>
+            <input id="setSound" type="checkbox" />
+          </label>
+
+          <label class="field">
+            <span>Hlasitost (0–100)</span>
+            <input id="setVol" type="number" min="0" max="100" step="1" />
+          </label>
+
+          <div class="field help">
+            <div class="help-title">Sdílený režim + bezpečnost</div>
+            <div class="help-text">
+              Pokud chceš veřejný link pro diváky, zapni <b>Sdílený režim</b>.
+              Token (StreamElements JWT) se pak používá jen u tebe v <b>HOST módu</b> (např. OBS Browser Source) a návštěvníci ho nepotřebují.
+              Admin key je tajné heslo, které drží jen HOST.
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn" id="btnSave">💾 Uložit</button>
+          <button class="btn ghost" id="btnReconnect">🔄 Připojit znovu</button>
+          <button class="btn danger" id="btnResetShared">♻ Reset sdílených dat</button>
+          <button class="btn danger" id="btnClear">🗑 Vymazat data</button>
+        </div>
+
+        <details class="details">
+          <summary>Debug (volitelné)</summary>
+          <div class="debug">
+            <button class="btn tiny" id="btnTestSub">+ Test T1 sub</button>
+            <button class="btn tiny" id="btnTestBits">+ Test 250 bits</button>
+            <button class="btn tiny" id="btnTestDonate">+ Test 300 Kč</button>
+            <div class="muted">Tyhle testy nic neposílají ven – jen simulují event lokálně.</div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Rewards modal -->
+  <div class="modal" id="rewardsModal" aria-hidden="true">
+    <div class="modal-backdrop" id="rewardsBackdrop"></div>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-label="Rewards">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Rewards</div>
+          <div class="modal-sub">Seznam cílů – automaticky se odškrtává podle donate celkem.</div>
+        </div>
+        <button class="btn ghost" id="btnRewardsClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rewards-list" id="rewardsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
